@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACCT: Premium Context Reasoning</title>
+    <!-- Modern Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .page-view { display: none; }
+        .page-view.active { display: block; animation: fadeIn 0.4s ease; }
+        
+        .docs-container, .settings-container {
+            background: white; border-radius: var(--rounded-lg);
+            padding: 3rem; box-shadow: var(--shadow-soft);
+            max-width: 900px;
+        }
+        
+        .docs-container h2, .settings-container h2 { margin-bottom: 1.5rem; font-family: var(--font-heading); }
+        .docs-container p { margin-bottom: 1rem; color: var(--text-secondary); line-height: 1.7; }
+        .docs-container ul { margin-left: 2rem; margin-bottom: 1rem; color: var(--text-secondary); }
+        .docs-container li { margin-bottom: 0.5rem; }
+        
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 1.5rem 0; border-bottom: 1px solid var(--border-color);
+        }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-info h4 { color: var(--text-main); font-size: 1.1rem; margin-bottom: 0.3rem;}
+        .setting-info p { color: var(--text-secondary); font-size: 0.85rem; max-width: 400px; }
+        .setting-control input { 
+            width: 120px; text-align: center; background: #F4F7FE; border: 1px solid #E0E5F2; 
+            border-radius: 8px; padding: 0.8rem 1rem; font-size: 1rem; color: #2B3674; font-family: inherit; font-weight: 700; transition: all 0.3s ease;
+        }
+        .setting-control input:focus { border-color: #4318FF; outline: none; box-shadow: 0 0 0 3px rgba(67, 24, 255, 0.1); background: white; }
+    </style>
+</head>
+<body>
+    
+    <div class="dashboard-wrapper">
+        <!-- Sidebar Dashboard Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-microchip logo-icon"></i>
+                <h2>ACCT <span class="badge-pro">PRO</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" onclick="switchPage(event, 'dashboard')"><i class="fa-solid fa-chart-line"></i> Pipeline Dashboard</a>
+                <a href="#" class="nav-item" onclick="switchPage(event, 'docs')"><i class="fa-solid fa-book"></i> Documentation</a>
+                <a href="#" class="nav-item" onclick="switchPage(event, 'settings')"><i class="fa-solid fa-gear"></i> Engine Settings</a>
+            </nav>
+            <div class="sidebar-footer">
+                <p>Memory Constrained Engine</p>
+                <p class="sub-text">v2.1.0 • Running 8GB Limit</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-workspace">
+            
+            <!-- ====== PAGE: DASHBOARD ====== -->
+            <div id="page-dashboard" class="page-view active">
+                <header class="top-header">
+                    <div>
+                        <h1>Transformer Reasoning Console</h1>
+                        <p class="subtitle">Execute generative AI tasks on virtually unlimited context limits with memory optimization.</p>
+                    </div>
+                    <div class="user-profile">
+                        <div class="status-dot"></div>
+                        <span>System Online</span>
+                    </div>
+                </header>
+
+                <div class="dashboard-grid">
+                    <!-- Left Panel: Form Input -->
+                    <div class="panel input-panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-sliders"></i> Configure Parameters</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="form-row">
+                                <div class="form-group half-width">
+                                    <label for="task">Execution Task</label>
+                                    <select id="task" onchange="toggleQuestionField()">
+                                        <option value="qa">Question Answering</option>
+                                        <option value="summary">Document Summarization</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group half-width" id="questionGroup">
+                                    <label for="question">Target Question</label>
+                                    <input type="text" id="question" placeholder="E.g., What is the main cause of the anomaly?">
+                                </div>
+                            </div>
+
+                            <div class="data-input-container">
+                                <label>Data Source Material</label>
+                                
+                                <div class="tabs-header">
+                                    <button class="tab-btn active" onclick="switchInputTab('text')"><i class="fa-solid fa-align-left"></i> Raw Text</button>
+                                    <button class="tab-btn" onclick="switchInputTab('pdf')"><i class="fa-solid fa-file-pdf"></i> PDF Upload</button>
+                                    <button class="tab-btn" onclick="switchInputTab('url')"><i class="fa-solid fa-link"></i> Web URL</button>
+                                </div>
+
+                                <div class="tab-content active" id="tab-text">
+                                    <textarea id="contextText" placeholder="Paste massive document text here..." oninput="updateCharCount()"></textarea>
+                                    <div class="char-count" id="charCountDisplay">0 Characters</div>
+                                </div>
+
+                                <div class="tab-content" id="tab-pdf">
+                                    <div class="upload-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                                        <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+                                        <p class="upload-title">Click or drag PDF here</p>
+                                        <span class="file-name" id="fileNameDisplay">No document selected</span>
+                                    </div>
+                                    <input type="file" id="fileInput" accept=".pdf" style="display: none;" onchange="handleFileSelect(event)">
+                                </div>
+
+                                <div class="tab-content" id="tab-url">
+                                    <div class="url-input-wrapper">
+                                        <i class="fa-solid fa-globe url-icon"></i>
+                                        <input type="url" id="urlInput" placeholder="https://en.wikipedia.org/wiki/Attention_Is_All_You_Need">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="processBtn" class="primary-btn" onclick="processData()">
+                                <span><i class="fa-solid fa-bolt"></i> Execute ACCT Pipeline</span>
+                                <div class="loader" id="btnLoader"></div>
+                            </button>
+                            <div id="errorMsg" class="error-msg"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right Panel: Output & Metrics -->
+                    <div class="panel output-panel">
+                        <div class="panel-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Evaluation Metrics</h3>
+                        </div>
+                        
+                        <!-- Pre-execution State -->
+                        <div id="placeholderMsg" class="placeholder-state">
+                            <div class="ghost-icon"><i class="fa-solid fa-inbox"></i></div>
+                            <h4>Awaiting Job Execution</h4>
+                            <p>Configure your parameters and run the pipeline to view real-time memory scaling and response quality comparisons.</p>
+                        </div>
+
+                        <!-- Post-execution State -->
+                        <div id="resultsContainer" class="results-layout hidden">
+                            
+                            <!-- Mini Dashboard Info for the extracted text -->
+                            <div class="extraction-card">
+                                <div class="extraction-header" onclick="toggleExtraction()">
+                                    <div>
+                                        <i class="fa-solid fa-file-lines"></i>
+                                        <strong>Source Context Extracted</strong>
+                                        <span class="badge neutral" id="extractedCharsBadge">0 chars</span>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-down" id="extChevron"></i>
+                                </div>
+                                <div class="extraction-body collapsed" id="extractionBody">
+                                    <p id="extractedTextRaw">...</p>
+                                </div>
+                            </div>
+
+                            <!-- Comparison Cards -->
+                            <div class="comparison-grid">
+                                <!-- Baseline Column -->
+                                <div class="result-card baseline-card">
+                                    <div class="card-title">
+                                        <h4>Standard Transformer</h4>
+                                        <span class="badge danger">Full Context Window</span>
+                                    </div>
+                                    <div class="metrics">
+                                        <div class="metric"><i class="fa-regular fa-clock"></i> <strong id="baseTime">0.00</strong>s</div>
+                                        <div class="metric"><i class="fa-solid fa-memory"></i> <strong id="baseMem">0.00</strong> MB</div>
+                                    </div>
+                                    <div class="output-text-box">
+                                        <h5>Generated Output</h5>
+                                        <p id="baseOutput" class="output-content">...</p>
+                                    </div>
+                                </div>
+
+                                <!-- ACCT Column -->
+                                <div class="result-card acct-card">
+                                    <div class="card-title">
+                                        <h4>ACCT Approach</h4>
+                                        <span class="badge success">Retrieval + Chunks</span>
+                                    </div>
+                                    <div class="metrics">
+                                        <div class="metric acct-stat"><i class="fa-regular fa-clock"></i> <strong id="acctTime">0.00</strong>s</div>
+                                        <div class="metric acct-stat"><i class="fa-solid fa-memory"></i> <strong id="acctMem">0.00</strong> MB</div>
+                                    </div>
+                                    <div class="output-text-box acct-highlight">
+                                        <h5>Generated Output</h5>
+                                        <p id="acctOutput" class="output-content">...</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Visualizer -->
+                            <div class="chunk-visualizer">
+                                <div class="visualizer-header" onclick="toggleChunks()">
+                                    <h4><i class="fa-solid fa-magnifying-glass-chart"></i> Extracted Relevant Chunks (<span id="chunkCount">0</span>)</h4>
+                                    <i class="fa-solid fa-chevron-down" id="chunkChevron"></i>
+                                </div>
+                                <div class="chunks-container collapsed" id="chunksContainer">
+                                    <!-- Chunks injected here by JS -->
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== PAGE: DOCUMENTATION ====== -->
+            <div id="page-docs" class="page-view">
+                <header class="top-header">
+                    <div>
+                        <h1>Pipeline Documentation</h1>
+                        <p class="subtitle">Understand the architectural mechanics of ACCT Reasoning.</p>
+                    </div>
+                </header>
+                <div class="docs-container">
+                    <h2>What is ACCT?</h2>
+                    <p>ACCT (Adaptive Context Chunking for Transformers) solves the prevalent Out-of-Memory (OOM) errors and truncation issues associated with placing massive textual documents into the limited context windows of local, constrained LLMs (like FLAN-T5 or Llama instances running under 8GB RAM).</p>
+                    <h2>How it Works</h2>
+                    <ul>
+                        <li><strong>Sliding Windows:</strong> Long bodies of text are mechanically carved into overlapping semantic chunks to preserve contiguous relationships.</li>
+                        <li><strong>Sentence Embeddings:</strong> We utilize MiniLM-L6 to vector embed these textual chunks in an invisible local N-Dimensional space.</li>
+                        <li><strong>Retrieval Augmented Generation (RAG):</strong> Based on user query, FAISS retrieves only the relevant blocks, compressing the entire document from tens of thousands of tokens down to ~500 tokens before it ever hits the primary Generative LLM.</li>
+                    </ul>
+                    <p>By preventing raw inputs from flooding the underlying model's sequence dimension, ACCT ensures <strong>linear memory scaling</strong> instead of quadratic attention explosion.</p>
+                </div>
+            </div>
+
+            <!-- ====== PAGE: SETTINGS ====== -->
+            <div id="page-settings" class="page-view">
+                <header class="top-header">
+                    <div>
+                        <h1>Engine Configurations</h1>
+                        <p class="subtitle">Fine-tune the processing hyper-parameters of the ACCT Architecture.</p>
+                    </div>
+                </header>
+                <div class="settings-container">
+                    
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h4>Semantic Chunk Size</h4>
+                            <p>Length (in characters/words) for breaking down massive documents into indexable chunks. Smaller sizes are more specific but lose macro-context.</p>
+                        </div>
+                        <div class="setting-control">
+                            <input type="number" id="cfg-chunk" value="400" min="100" max="2000" step="50">
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h4>Chunk Overlap</h4>
+                            <p>Number of overlapping words between consecutive chunks to ensure context consistency at the borders.</p>
+                        </div>
+                        <div class="setting-control">
+                            <input type="number" id="cfg-overlap" value="50" min="0" max="300" step="10">
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <h4>Top K Retrieval (Context Threshold)</h4>
+                            <p>The maximum number of the most relevant chunks extracted by the FAISS database to pass into the LLM.</p>
+                        </div>
+                        <div class="setting-control">
+                            <input type="number" id="cfg-topk" value="2" min="1" max="10" step="1">
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Script interacting with our Flask API -->
+    <script>
+        let currentInputMode = 'text';
+        let selectedFile = null;
+
+        // Page Routing Logic
+        function switchPage(e, pageId) {
+            e.preventDefault();
+            // Update Navigation Active State
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            
+            // Toggle Pages
+            document.querySelectorAll('.page-view').forEach(page => page.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+        }
+
+        function updateCharCount() {
+            const txt = document.getElementById('contextText').value;
+            document.getElementById('charCountDisplay').textContent = txt.length.toLocaleString() + ' Characters';
+        }
+
+        function toggleQuestionField() {
+            const task = document.getElementById('task').value;
+            const qGroup = document.getElementById('questionGroup');
+            if (task === 'qa') {
+                qGroup.classList.remove('disabled-group');
+            } else {
+                qGroup.classList.add('disabled-group');
+            }
+        }
+
+        function switchInputTab(mode) {
+            currentInputMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`tab-${mode}`).classList.add('active');
+            document.getElementById('errorMsg').style.display = 'none';
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                document.getElementById('fileNameDisplay').textContent = file.name;
+                document.getElementById('dropZone').classList.add('file-selected');
+            }
+        }
+
+        function toggleChunks() {
+            const container = document.getElementById('chunksContainer');
+            const chevron = document.getElementById('chunkChevron');
+            container.classList.toggle('collapsed');
+            chevron.style.transform = container.classList.contains('collapsed') ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function toggleExtraction() {
+            const container = document.getElementById('extractionBody');
+            const chevron = document.getElementById('extChevron');
+            container.classList.toggle('collapsed');
+            chevron.style.transform = container.classList.contains('collapsed') ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        async function processData() {
+            const task = document.getElementById('task').value;
+            const question = document.getElementById('question').value;
+            const btn = document.getElementById('processBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            
+            // Fetch Custom Rules from our new Settings Tab!
+            const customChunk = document.getElementById('cfg-chunk').value;
+            const customOverlap = document.getElementById('cfg-overlap').value;
+            const customTopK = document.getElementById('cfg-topk').value;
+
+            errorMsg.style.display = 'none';
+            
+            if (task === 'qa' && !question.trim()) {
+                errorMsg.textContent = "Error: Please enter a Target Question for the QA task.";
+                errorMsg.style.display = 'block';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('task', task);
+            formData.append('question', question);
+            formData.append('input_mode', currentInputMode);
+            
+            // Append Custom Configs
+            formData.append('chunk_size', customChunk);
+            formData.append('overlap', customOverlap);
+            formData.append('top_k', customTopK);
+
+            if (currentInputMode === 'text') {
+                const text = document.getElementById('contextText').value;
+                if (!text.trim()) {
+                    errorMsg.textContent = "Error: Please provide text context.";
+                    errorMsg.style.display = 'block';
+                    return;
+                }
+                formData.append('context', text);
+            } else if (currentInputMode === 'url') {
+                const url = document.getElementById('urlInput').value;
+                if (!url.trim()) {
+                    errorMsg.textContent = "Error: Please provide a valid URL.";
+                    errorMsg.style.display = 'block';
+                    return;
+                }
+                formData.append('url', url);
+            } else if (currentInputMode === 'pdf') {
+                if (!selectedFile) {
+                    errorMsg.textContent = "Error: Please upload a PDF file.";
+                    errorMsg.style.display = 'block';
+                    return;
+                }
+                formData.append('file', selectedFile);
+            }
+
+            btn.classList.add('loading');
+            document.getElementById('placeholderMsg').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.add('hidden');
+            document.querySelector('.output-panel').classList.add('pulse-active');
+
+            try {
+                const response = await fetch('/process', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || "An error occurred during processing.");
+                }
+                
+                // Extracted Text Dash
+                document.getElementById('extractedCharsBadge').textContent = data.extracted_length.toLocaleString() + " chars";
+                document.getElementById('extractedTextRaw').textContent = data.extracted_text || "No text could be extracted.";
+
+                const parseOut = (val) => {
+                    if (!val) return "No output generated.";
+                    if (typeof val === 'object') return JSON.stringify(val);
+                    return val;
+                };
+
+                // Populate Baseline Data
+                document.getElementById('baseOutput').textContent = parseOut(data.baseline.output);
+                document.getElementById('baseTime').textContent = data.baseline.time_sec;
+                document.getElementById('baseMem').textContent = data.baseline.memory_mb;
+                
+                // Populate ACCT Data
+                document.getElementById('acctOutput').textContent = parseOut(data.acct.output);
+                document.getElementById('acctTime').textContent = data.acct.time_sec;
+                document.getElementById('acctMem').textContent = data.acct.memory_mb;
+                
+                // Populate chunks
+                const chunks = data.acct.chunks || [];
+                document.getElementById('chunkCount').textContent = chunks.length;
+                const chunkContainer = document.getElementById('chunksContainer');
+                chunkContainer.innerHTML = '';
+                
+                if (chunks.length === 0) {
+                    chunkContainer.innerHTML = '<p class="empty-state">No chunks required for this scope.</p>';
+                } else {
+                    chunks.forEach((chunkText, idx) => {
+                        const div = document.createElement('div');
+                        div.className = 'chunk-item';
+                        div.innerHTML = `<span class="chunk-badge">Chunk ${idx + 1}</span><p>${chunkText}</p>`;
+                        chunkContainer.appendChild(div);
+                    });
+                }
+                
+                document.getElementById('resultsContainer').classList.remove('hidden');
+
+            } catch (err) {
+                errorMsg.textContent = err.message;
+                errorMsg.style.display = 'block';
+                document.getElementById('placeholderMsg').classList.remove('hidden');
+            } finally {
+                btn.classList.remove('loading');
+                document.querySelector('.output-panel').classList.remove('pulse-active');
+            }
+        }
+        
+        toggleQuestionField();
+    </script>
+</body>
+</html>

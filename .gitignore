@@ -1,0 +1,27 @@
+# Environments
+venv/
+env/
+.env
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# IDE and OS config
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Machine Learning weights & generated docs
+*.pt
+*.bin
+*.safetensors
+*.h5
+Models/
+models/
+
+# Ignore huggingface cache if it resolves locally
+.cache/
+huggingface/

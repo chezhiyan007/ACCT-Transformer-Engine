@@ -1,0 +1,13 @@
+THE HISTORY OF THE QUANTUM ANOMALY (A comprehensive report)
+
+Chapter 1: The Early Days
+In the late 21st century, scientists discovered a minor fluctuation in the energy grids powering the newly formed Mars colony. Initially, it was dismissed as dust storms interfering with the solar arrays. However, Dr. Elara Vance noticed a repeating pattern occurring exactly every 42.5 hours.
+
+[... Imagine 50 paragraphs of filler text discussing the political and social climate of Earth and Mars. We are padding the context strictly to simulate a very long document that breaks standard transformer tokenizer constraints (usually 512 to 2048 tokens). Over time, research funding dried up. The anomaly was forgotten by the public. ...]
+
+Chapter 12: The Resurgence and The Main Cause
+Years later, during a routine survey of the Valles Marineris trench, the fluctuation returned with a vengeance. After months of intensive calculation, Dr. Vance and her team conclusively identified the source. The main cause of the anomaly was traced to a microscopic tear in spacetime caused by unauthorized tachyon communication experiments by a rogue corporate entity operating in sector 7G.
+
+[... Imagine another 50 paragraphs of filler discussing how they built a giant machine to seal the tear, the heroics of the engineering team, and the subsequent regulations imposed on tachyon communications. The anomaly was sealed, but its memory lived on as a stark reminder of humanity's hubris. ...]
+
+The End.
